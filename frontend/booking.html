@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RideBook — Book a Ride</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #f0f2f5;
+      min-height: 100vh;
+    }
+
+    header {
+      background: #fff;
+      border-bottom: 1px solid #e5e7eb;
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    header .app-name {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: #1a1a2e;
+    }
+
+    header .header-right {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    header .greeting {
+      font-size: 0.9rem;
+      color: #6b7280;
+    }
+
+    header .greeting span {
+      font-weight: 600;
+      color: #374151;
+    }
+
+    .btn-logout {
+      padding: 7px 16px;
+      background: transparent;
+      border: 1.5px solid #d1d5db;
+      border-radius: 8px;
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: #374151;
+      cursor: pointer;
+      transition: background 0.2s, border-color 0.2s;
+    }
+
+    .btn-logout:hover {
+      background: #f9fafb;
+      border-color: #9ca3af;
+    }
+
+    main {
+      max-width: 520px;
+      margin: 32px auto;
+      padding: 0 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .card {
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 4px 24px rgba(0, 0, 0, 0.08);
+      padding: 32px 28px;
+    }
+
+    .card h2 {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: #1a1a2e;
+      margin-bottom: 20px;
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #374151;
+      margin-bottom: 6px;
+    }
+
+    input[type="text"],
+    select {
+      width: 100%;
+      padding: 10px 14px;
+      border: 1.5px solid #d1d5db;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      color: #111827;
+      background: #fff;
+      transition: border-color 0.2s;
+      outline: none;
+    }
+
+    input[type="text"]:focus,
+    select:focus {
+      border-color: #4f46e5;
+    }
+
+    .error-msg {
+      display: none;
+      background: #fef2f2;
+      border: 1px solid #fca5a5;
+      color: #b91c1c;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 0.875rem;
+      margin-bottom: 16px;
+    }
+
+    .error-msg.visible {
+      display: block;
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 11px;
+      background: #4f46e5;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .btn-primary:hover {
+      background: #4338ca;
+    }
+
+    .btn-primary:disabled {
+      background: #a5b4fc;
+      cursor: not-allowed;
+    }
+
+    .btn-cancel {
+      width: 100%;
+      padding: 11px;
+      background: transparent;
+      color: #dc2626;
+      border: 1.5px solid #fca5a5;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 12px;
+      transition: background 0.2s, border-color 0.2s;
+    }
+
+    .btn-cancel:hover {
+      background: #fef2f2;
+      border-color: #dc2626;
+    }
+
+    .btn-cancel:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .detail-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 0;
+      border-bottom: 1px solid #f3f4f6;
+      font-size: 0.9rem;
+    }
+
+    .detail-row:last-of-type {
+      border-bottom: none;
+    }
+
+    .detail-row .detail-label {
+      color: #6b7280;
+      font-weight: 500;
+    }
+
+    .detail-row .detail-value {
+      color: #111827;
+      font-weight: 600;
+    }
+
+    .status-badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-transform: capitalize;
+    }
+
+    .status-confirmed { background: #d1fae5; color: #065f46; }
+    .status-cancelled { background: #fee2e2; color: #991b1b; }
+    .status-completed { background: #dbeafe; color: #1e40af; }
+
+    .hidden { display: none !important; }
+
+    .footer-link {
+      text-align: center;
+      font-size: 0.875rem;
+      color: #6b7280;
+      padding: 8px 0;
+    }
+
+    .footer-link a {
+      color: #4f46e5;
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .footer-link a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="app-name">RideBook</div>
+    <div class="header-right">
+      <p class="greeting">Hello, <span id="username-display"></span></p>
+      <button class="btn-logout" data-testid="logout-btn">Logout</button>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- Current Ride Section -->
+    <section id="current-ride-section" class="card hidden">
+      <h2>Current Ride</h2>
+      <div class="detail-row">
+        <span class="detail-label">Booking ID</span>
+        <span class="detail-value" data-testid="booking-id" id="current-booking-id"></span>
+      </div>
+      <div class="detail-row">
+        <span class="detail-label">Driver</span>
+        <span class="detail-value" data-testid="driver-name" id="current-driver-name"></span>
+      </div>
+      <div class="detail-row">
+        <span class="detail-label">Vehicle</span>
+        <span class="detail-value" data-testid="vehicle-number" id="current-vehicle-number"></span>
+      </div>
+      <div class="detail-row">
+        <span class="detail-label">Ride Type</span>
+        <span class="detail-value" data-testid="confirmed-ride-type" id="current-ride-type"></span>
+      </div>
+      <div class="detail-row">
+        <span class="detail-label">Status</span>
+        <span class="detail-value">
+          <span class="status-badge" data-testid="ride-status" id="current-ride-status"></span>
+        </span>
+      </div>
+      <button class="btn-cancel" data-testid="cancel-btn" id="current-cancel-btn">Cancel Ride</button>
+    </section>
+
+    <!-- Booking Form Section -->
+    <section id="booking-section" class="card">
+      <h2>Book a Ride</h2>
+
+      <div
+        id="booking-error"
+        class="error-msg"
+        data-testid="booking-error"
+        role="alert"
+        aria-live="polite"
+      ></div>
+
+      <form id="booking-form" novalidate>
+        <div class="form-group">
+          <label for="pickup-input">Pickup Location</label>
+          <input
+            type="text"
+            id="pickup-input"
+            name="pickupLocation"
+            data-testid="pickup-input"
+            placeholder="Enter pickup location"
+            required
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="drop-input">Drop Location</label>
+          <input
+            type="text"
+            id="drop-input"
+            name="dropLocation"
+            data-testid="drop-input"
+            placeholder="Enter drop location"
+            required
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="ride-type-select">Ride Type</label>
+          <select id="ride-type-select" name="rideType" data-testid="ride-type-select">
+            <option value="auto">Auto</option>
+            <option value="cab">Cab</option>
+            <option value="bike">Bike</option>
+          </select>
+        </div>
+
+        <button type="submit" class="btn-primary" data-testid="book-btn">Book Ride</button>
+      </form>
+    </section>
+
+    <!-- Booking Confirmation Section -->
+    <section id="confirmation-section" class="card hidden" data-testid="confirmation-section">
+      <h2>Booking Confirmed</h2>
+      <div class="detail-row">
+        <span class="detail-label">Booking ID</span>
+        <span class="detail-value" data-testid="booking-id" id="confirm-booking-id"></span>
+      </div>
+      <div class="detail-row">
+        <span class="detail-label">Driver</span>
+        <span class="detail-value" data-testid="driver-name" id="confirm-driver-name"></span>
+      </div>
+      <div class="detail-row">
+        <span class="detail-label">Vehicle</span>
+        <span class="detail-value" data-testid="vehicle-number" id="confirm-vehicle-number"></span>
+      </div>
+      <div class="detail-row">
+        <span class="detail-label">Ride Type</span>
+        <span class="detail-value" data-testid="confirmed-ride-type" id="confirm-ride-type"></span>
+      </div>
+      <div class="detail-row">
+        <span class="detail-label">Status</span>
+        <span class="detail-value">
+          <span class="status-badge" data-testid="ride-status" id="confirm-ride-status"></span>
+        </span>
+      </div>
+      <button class="btn-cancel" data-testid="cancel-btn" id="confirm-cancel-btn">Cancel Ride</button>
+    </section>
+
+    <!-- History Link -->
+    <p class="footer-link">
+      <a href="history.html" data-testid="history-link">View Ride History</a>
+    </p>
+
+  </main>
+
+  <script>
+    const API_BASE = 'http://127.0.0.1:3000';
+
+    // Auth guard
+    const token = localStorage.getItem('token');
+    if (!token) {
+      window.location.href = 'index.html';
+    }
+
+    // Show username
+    const username = localStorage.getItem('username') || '';
+    document.getElementById('username-display').textContent = username;
+
+    // Logout
+    document.querySelector('[data-testid="logout-btn"]').addEventListener('click', () => {
+      localStorage.removeItem('token');
+      localStorage.removeItem('username');
+      window.location.href = 'index.html';
+    });
+
+    // --- Helpers ---
+
+    function statusClass(status) {
+      return `status-${status}`;
+    }
+
+    function setStatusBadge(el, status) {
+      el.textContent = status;
+      el.className = `status-badge ${statusClass(status)}`;
+    }
+
+    function showBookingError(msg) {
+      const el = document.getElementById('booking-error');
+      el.textContent = msg;
+      el.classList.add('visible');
+    }
+
+    function hideBookingError() {
+      const el = document.getElementById('booking-error');
+      el.textContent = '';
+      el.classList.remove('visible');
+    }
+
+    // --- Current Ride ---
+
+    function populateCurrentRide(ride) {
+      document.getElementById('current-booking-id').textContent = ride.bookingId;
+      document.getElementById('current-driver-name').textContent = ride.driverName;
+      document.getElementById('current-vehicle-number').textContent = ride.vehicleNumber;
+      document.getElementById('current-ride-type').textContent = ride.rideType;
+      setStatusBadge(document.getElementById('current-ride-status'), ride.status);
+      document.getElementById('current-ride-section').classList.remove('hidden');
+    }
+
+    async function loadCurrentRide() {
+      try {
+        const res = await fetch(`${API_BASE}/api/rides/current`, {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        if (res.ok) {
+          const ride = await res.json();
+          populateCurrentRide(ride);
+        }
+      } catch (_) {
+        // No active ride or network error — silently ignore
+      }
+    }
+
+    // Cancel from current ride section
+    document.getElementById('current-cancel-btn').addEventListener('click', async () => {
+      const bookingId = document.getElementById('current-booking-id').textContent;
+      await cancelRide(bookingId, 'current');
+    });
+
+    // --- Booking Form ---
+
+    const bookingForm = document.getElementById('booking-form');
+    const bookBtn = document.querySelector('[data-testid="book-btn"]');
+
+    bookingForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      hideBookingError();
+
+      const pickupLocation = document.getElementById('pickup-input').value.trim();
+      const dropLocation = document.getElementById('drop-input').value.trim();
+      const rideType = document.getElementById('ride-type-select').value;
+
+      if (!pickupLocation || !dropLocation) {
+        showBookingError('Please enter both pickup and drop locations.');
+        return;
+      }
+
+      bookBtn.disabled = true;
+      bookBtn.textContent = 'Booking…';
+
+      try {
+        const res = await fetch(`${API_BASE}/api/rides/book`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+          },
+          body: JSON.stringify({ pickupLocation, dropLocation, rideType })
+        });
+
+        const data = await res.json();
+
+        if (res.ok || res.status === 201) {
+          showConfirmation(data);
+        } else {
+          showBookingError(data.error || 'Booking failed. Please try again.');
+        }
+      } catch (_) {
+        showBookingError('Unable to connect to the server. Please try again.');
+      } finally {
+        bookBtn.disabled = false;
+        bookBtn.textContent = 'Book Ride';
+      }
+    });
+
+    // --- Confirmation Section ---
+
+    function showConfirmation(ride) {
+      document.getElementById('confirm-booking-id').textContent = ride.bookingId;
+      document.getElementById('confirm-driver-name').textContent = ride.driverName;
+      document.getElementById('confirm-vehicle-number').textContent = ride.vehicleNumber;
+      document.getElementById('confirm-ride-type').textContent = ride.rideType;
+      setStatusBadge(document.getElementById('confirm-ride-status'), ride.status || 'confirmed');
+      document.getElementById('confirmation-section').classList.remove('hidden');
+      // Hide the booking form after a successful booking
+      document.getElementById('booking-section').classList.add('hidden');
+      // Hide current ride section if visible (replaced by confirmation)
+      document.getElementById('current-ride-section').classList.add('hidden');
+    }
+
+    // Cancel from confirmation section
+    document.getElementById('confirm-cancel-btn').addEventListener('click', async () => {
+      const bookingId = document.getElementById('confirm-booking-id').textContent;
+      await cancelRide(bookingId, 'confirm');
+    });
+
+    // --- Cancel Ride ---
+
+    async function cancelRide(bookingId, source) {
+      const cancelBtn = document.getElementById(`${source}-cancel-btn`);
+      cancelBtn.disabled = true;
+      cancelBtn.textContent = 'Cancelling…';
+
+      try {
+        const res = await fetch(`${API_BASE}/api/rides/${bookingId}/cancel`, {
+          method: 'PATCH',
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+
+        const data = await res.json();
+
+        if (res.ok) {
+          const statusEl = document.getElementById(`${source}-ride-status`);
+          setStatusBadge(statusEl, data.status || 'cancelled');
+          cancelBtn.disabled = true;
+          cancelBtn.textContent = 'Cancelled';
+        } else {
+          cancelBtn.disabled = false;
+          cancelBtn.textContent = 'Cancel Ride';
+          alert(data.error || 'Could not cancel the ride.');
+        }
+      } catch (_) {
+        cancelBtn.disabled = false;
+        cancelBtn.textContent = 'Cancel Ride';
+        alert('Unable to connect to the server. Please try again.');
+      }
+    }
+
+    // --- Init ---
+    loadCurrentRide();
+  </script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+{
+  "name": "ride-booking-tests",
+  "version": "1.0.0",
+  "description": "Playwright E2E Tests for Ride Booking App",
+  "scripts": {
+    "test": "npx playwright test"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.5"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.58.2"
+  }
+}

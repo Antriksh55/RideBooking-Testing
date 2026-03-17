@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RideBook Testing Dashboard</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: #0d1117;
+      color: #c9d1d9;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      min-height: 100vh;
+      padding: 24px;
+    }
+
+    header {
+      border-bottom: 1px solid #21262d;
+      padding-bottom: 16px;
+      margin-bottom: 24px;
+    }
+
+    header h1 {
+      font-size: 1.5rem;
+      font-weight: 600;
+      color: #f0f6fc;
+    }
+
+    section {
+      background: #161b22;
+      border: 1px solid #21262d;
+      border-radius: 8px;
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+
+    section h2 {
+      font-size: 1rem;
+      font-weight: 600;
+      color: #f0f6fc;
+      margin-bottom: 14px;
+    }
+
+    /* Controls */
+    .controls-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    select {
+      background: #0d1117;
+      color: #c9d1d9;
+      border: 1px solid #30363d;
+      border-radius: 6px;
+      padding: 8px 12px;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+
+    select:focus { outline: 2px solid #388bfd; outline-offset: 1px; }
+
+    button {
+      background: #238636;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      padding: 8px 18px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    button:hover:not(:disabled) { background: #2ea043; }
+    button:disabled { background: #21262d; color: #6e7681; cursor: not-allowed; }
+
+    #view-report-btn {
+      background: #1f6feb;
+    }
+    #view-report-btn:hover:not(:disabled) { background: #388bfd; }
+
+    .status {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.875rem;
+      color: #8b949e;
+    }
+
+    .spinner {
+      display: none;
+      width: 14px;
+      height: 14px;
+      border: 2px solid #30363d;
+      border-top-color: #58a6ff;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+
+    .spinner.active { display: inline-block; }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Logs */
+    #log-output {
+      background: #0d1117;
+      border: 1px solid #21262d;
+      border-radius: 6px;
+      padding: 14px;
+      font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+      font-size: 0.8rem;
+      line-height: 1.6;
+      color: #8b949e;
+      min-height: 200px;
+      max-height: 400px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+
+    /* Results */
+    .results-grid {
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .result-card {
+      background: #0d1117;
+      border: 1px solid #21262d;
+      border-radius: 8px;
+      padding: 16px 24px;
+      text-align: center;
+      min-width: 100px;
+    }
+
+    .result-card .label {
+      font-size: 0.75rem;
+      color: #8b949e;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 6px;
+    }
+
+    .result-card .count {
+      font-size: 2rem;
+      font-weight: 700;
+      color: #f0f6fc;
+    }
+
+    #passed-count { color: #3fb950; }
+    #failed-count { color: #f85149; }
+
+    .actions-row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>RideBook Testing Dashboard</h1>
+  </header>
+
+  <!-- Controls -->
+  <section>
+    <h2>Controls</h2>
+    <div class="controls-row">
+      <select id="browser-select" aria-label="Select browser">
+        <option value="chromium">Chromium</option>
+        <option value="firefox">Firefox</option>
+        <option value="webkit">WebKit</option>
+      </select>
+
+      <button id="run-btn" data-testid="run-btn">Run Tests</button>
+
+      <div class="status">
+        <div class="spinner" id="spinner"></div>
+        <span id="run-status">Idle</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Live Logs -->
+  <section>
+    <h2>Live Logs</h2>
+    <pre><code id="log-output" data-testid="log-output"></code></pre>
+  </section>
+
+  <!-- Test Results -->
+  <section id="results-section">
+    <h2>Test Results</h2>
+    <div class="results-grid">
+      <div class="result-card">
+        <div class="label">Total</div>
+        <div class="count" id="total-count" data-testid="total-count">—</div>
+      </div>
+      <div class="result-card">
+        <div class="label">Passed</div>
+        <div class="count" id="passed-count" data-testid="passed-count">—</div>
+      </div>
+      <div class="result-card">
+        <div class="label">Failed</div>
+        <div class="count" id="failed-count" data-testid="failed-count">—</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Actions -->
+  <section>
+    <div class="actions-row">
+      <button id="view-report-btn" data-testid="view-report-btn">View Report</button>
+    </div>
+  </section>
+
+  <script>
+    const API_BASE = 'http://127.0.0.1:3000';
+
+    const runBtn       = document.getElementById('run-btn');
+    const browserSel   = document.getElementById('browser-select');
+    const runStatus    = document.getElementById('run-status');
+    const spinner      = document.getElementById('spinner');
+    const logOutput    = document.getElementById('log-output');
+    const totalCount   = document.getElementById('total-count');
+    const passedCount  = document.getElementById('passed-count');
+    const failedCount  = document.getElementById('failed-count');
+    const viewReportBtn = document.getElementById('view-report-btn');
+
+    let activeSSE = null;
+
+    function setRunning(running) {
+      runBtn.disabled = running;
+      spinner.classList.toggle('active', running);
+      runStatus.textContent = running ? 'Running...' : 'Idle';
+    }
+
+    function appendLog(line) {
+      logOutput.textContent += line + '\n';
+      logOutput.scrollTop = logOutput.scrollHeight;
+    }
+
+    function clearResults() {
+      logOutput.textContent = '';
+      totalCount.textContent  = '—';
+      passedCount.textContent = '—';
+      failedCount.textContent = '—';
+    }
+
+    function updateResults(data) {
+      totalCount.textContent  = data.total  ?? '—';
+      passedCount.textContent = data.passed ?? '—';
+      failedCount.textContent = data.failed ?? '—';
+    }
+
+    function closeSSE() {
+      if (activeSSE) {
+        activeSSE.close();
+        activeSSE = null;
+      }
+    }
+
+    function connectSSE(runId) {
+      closeSSE();
+      const url = `${API_BASE}/api/dashboard/logs/${runId}`;
+      const es = new EventSource(url);
+      activeSSE = es;
+
+      es.addEventListener('log', (e) => {
+        appendLog(e.data);
+      });
+
+      es.addEventListener('done', async () => {
+        closeSSE();
+        try {
+          const res = await fetch(`${API_BASE}/api/dashboard/results/${runId}`);
+          if (res.ok) {
+            const data = await res.json();
+            updateResults(data);
+          }
+        } catch (err) {
+          appendLog(`[error] Failed to fetch results: ${err.message}`);
+        }
+        setRunning(false);
+        runStatus.textContent = 'Completed';
+      });
+
+      es.onerror = () => {
+        appendLog('[error] SSE connection lost.');
+        closeSSE();
+        setRunning(false);
+      };
+    }
+
+    runBtn.addEventListener('click', async () => {
+      const browser = browserSel.value;
+      clearResults();
+      setRunning(true);
+
+      try {
+        const res = await fetch(`${API_BASE}/api/dashboard/run-tests`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ browser }),
+        });
+
+        const data = await res.json();
+
+        if (res.status === 409) {
+          appendLog(`[error] ${data.error || 'A test run is already in progress.'}`);
+          setRunning(false);
+          return;
+        }
+
+        if (!res.ok) {
+          appendLog(`[error] ${data.error || 'Failed to start test run.'}`);
+          setRunning(false);
+          return;
+        }
+
+        const { runId } = data;
+        connectSSE(runId);
+
+      } catch (err) {
+        appendLog(`[error] ${err.message}`);
+        setRunning(false);
+      }
+    });
+
+    viewReportBtn.addEventListener('click', () => {
+      window.open('/reports/index.html', '_blank');
+    });
+  </script>
+
+</body>
+</html>
